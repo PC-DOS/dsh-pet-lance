@@ -1,6 +1,6 @@
 {
   "name": "dsh-pet",
-  "version": "0.6.1",
+  "version": "0.6.2",
   "description": "住在 DeepSeek Harness 里的小天马兰斯：文静、腼腆、怕生，披着白大褂在桌面上站着，会呼吸、抖翅膀、追蝴蝶、偷偷看你，困了就站着打盹；你忙起来他跟着换工作状态，闲下来会小声碎碎念，也乐意陪你聊两句。",
   "icon": "assets/logo.png",
   "keywords": [
