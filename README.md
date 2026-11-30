@@ -2,12 +2,12 @@
 
 <p align="center">
   <img alt="platform" src="https://img.shields.io/badge/platform-DeepSeek%20Harness%20Web%20%2F%20Desktop-8A2BE2">
-  <img alt="assets" src="https://img.shields.io/badge/assets-49%20VP9--alpha%20clips-ff69b4">
+  <img alt="assets" src="https://img.shields.io/badge/assets-46%20VP9--alpha%20clips-ff69b4">
   <a href="LICENSE"><img alt="license" src="https://img.shields.io/badge/license-MIT-orange"></a>
   <a href="https://github.com/PC2005-cloud/dsh-pet"><img alt="framework" src="https://img.shields.io/badge/framework-PC2005--cloud%2Fdsh--pet-5C6BC0"></a>
 </p>
 
-一只住在 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) 里的小天马：待机呼吸、偶尔抖抖翅膀、偷偷看你、追蝴蝶、缩成一团、站着打盹……共 49 段透明动画可无缝衔接；还能跟随 DSH 会话事件切换工作状态动画、按档位播余额动画 + 头顶气泡、碎碎念与对话聊天、窗口失焦时弹系统通知。可多开同屏，能脱离浏览器住上**桌面**（透明置顶小窗），也能自己添加**全新宠物种类**（pet pack）。
+一只住在 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) 里的小天马：待机呼吸、偶尔抖抖翅膀、偷偷看你、追蝴蝶、缩成一团、站着打盹……共 46 段透明动画可无缝衔接；还能跟随 DSH 会话事件切换工作状态动画、按档位播余额动画 + 头顶气泡、碎碎念与对话聊天、窗口失焦时弹系统通知。可多开同屏，能脱离浏览器住上**桌面**（透明置顶小窗），也能自己添加**全新宠物种类**（pet pack）。
 
 角色是 **兰斯（Lancet Dois）**：一匹稍显女性化的雄性天马，白色微蓝的身体、天蓝色的鬃毛与眼睛，常披一件白大褂；文静、腼腆、怕生，被夸会脸红。人设与台词全部写在 `dsh-pet/assets/config.jsonc`，可以按自己的喜好改。
 
@@ -30,10 +30,10 @@
 AI 生成动画的配方     源视频 → 透明动画的管线    运行在 DSH 里的宠物
 ```
 
-> **本版素材说明**：本地视频生成工具（MiniMax H3）尚未部署，仓库内的 49 段动画是用 `Reference/` 立绘 +
-> `scripts/lance/` 的程序化轻动效生成的**临时替代**（VP9-alpha webm，规格与正式素材完全一致）。
-> `prompts/` 里保留了整套 10 秒动作提示词；将来按提示词生成绿幕视频、走一遍素材链，
-> 用同名 webm 覆盖即可无缝换成正式动画，配置与代码都不用动。
+> **本版素材说明**：46 段动画由本地 ComfyUI 跑的 **MiniMax H3** 生成（绿幕视频 → 抠像 → VP9-alpha webm），
+> 画风由一张「标准站姿」母版锁死，所有动作共用同一首帧，切换时不会跳风格。
+> 完整管线在 `scripts/lance/h3_*.py`；`prompts/` 里的 10 秒动作提示词是同一套动作的文字配方。
+> 没有视频生成工具时，`scripts/lance/clips.py` 还有一条静态立绘替代链可以兜底。
 
 任何人 clone 本仓库，都可以**从零生成自己的桌面宠物**——换角色、换动作、换风格，全流程可复现。
 
@@ -56,7 +56,7 @@ AI 生成动画的配方     源视频 → 透明动画的管线    运行在 DS
 
 只做桌宠本身，不碰 DSH 内核；能力就下面这些。
 
-- **49 段动画资产**：待机、移动、点击回应、小动作、玩耍、小心思、居家、余额、碎碎念、工作状态与睡觉，全部由透明视频动画驱动，按权重首尾相接，也可换成自己的素材。
+- **46 段动画资产**：待机、移动、点击回应、小动作、玩耍、小心思、居家、余额、碎碎念、工作状态与睡觉，全部由透明视频动画驱动，按权重首尾相接，也可换成自己的素材。
 - **多开与种类**：同时养多只，各自大小与位置；也能自定义宠物种类（pet pack），一类一套动画与素材。
 - **三种运行形态**：DSH web 的浏览器 overlay、DSH 桌面应用的透明置顶窗、完全不依赖 DSH 的独立模式。
 - **交互与物理**：点击回应、拖拽甩抛、双击弹弓、宠物互撞，同一套物理与 Q 弹挤压手感，参数可调。
@@ -104,7 +104,7 @@ AI 生成动画的配方     源视频 → 透明动画的管线    运行在 DS
 
 ## 效果预览
 
-全部动画（640×360，插件实际播放用的资源）——GIF 预览存放于仓库 `dsh-pet/assets/preview/`（文件名与动画名一致），完整透明视频见 `dsh-pet/assets/webm/`（VP9-alpha，唯一发布格式）。49 段预览按分类列在下面：
+全部动画（640×360，插件实际播放用的资源）——GIF 预览存放于仓库 `dsh-pet/assets/preview/`（文件名与动画名一致），完整透明视频见 `dsh-pet/assets/webm/`（VP9-alpha，唯一发布格式）。46 段预览按分类列在下面：
 
 **待机 / 转向 / 拖拽**
 
@@ -155,16 +155,13 @@ AI 生成动画的配方     源视频 → 透明动画的管线    运行在 DS
   <img src="dsh-pet/assets/preview/原地转圈.gif" width="160" alt="原地转圈" title="原地转圈">
 </p>
 
-**小心思 / 居家**
+**小心思**
 
 <p>
   <img src="dsh-pet/assets/preview/害羞绞蹄.gif" width="160" alt="害羞绞蹄" title="害羞绞蹄">
   <img src="dsh-pet/assets/preview/想爸爸了.gif" width="160" alt="想爸爸了" title="想爸爸了">
   <img src="dsh-pet/assets/preview/缩成一团.gif" width="160" alt="缩成一团" title="缩成一团">
   <img src="dsh-pet/assets/preview/轻轻叹气.gif" width="160" alt="轻轻叹气" title="轻轻叹气">
-  <img src="dsh-pet/assets/preview/换下白大褂.gif" width="160" alt="换下白大褂" title="换下白大褂">
-  <img src="dsh-pet/assets/preview/居家伸展.gif" width="160" alt="居家伸展" title="居家伸展">
-  <img src="dsh-pet/assets/preview/披上白大褂.gif" width="160" alt="披上白大褂" title="披上白大褂">
 </p>
 
 **余额**（按余额已用百分比分档，满格 → 告急 → 耗尽）
@@ -201,7 +198,7 @@ AI 生成动画的配方     源视频 → 透明动画的管线    运行在 DS
 </p>
 
 > 注：动画为透明背景；GIF 预览中透明部分显示为页面底色，实际 webm 播放为透明。
-> 以上是静态立绘替代素材的实际效果；换成正式视频素材后，同名替换即可，本节 GIF 也一并重出（`scripts/lance/gifs.py`）。
+> 以上都是 MiniMax H3 生成的正式素材（绿幕 → 抠像 → VP9-alpha）；GIF 由 `scripts/lance/gifs.py` 从 webm 重出。
 
 ## 角色设定（兰斯）
 
@@ -211,7 +208,7 @@ AI 生成动画的配方     源视频 → 透明动画的管线    运行在 DS
 | 种族 | 天马（雄性，稍显女性化） |
 | 外观 | 略带蓝的白色身体（`#E1F5F5`）、天蓝色鬃毛/尾巴/眼睛（`#00AFF5`）；可爱标志是一卷空白的小卷轴 |
 | 常服 | 白色白大褂（翻领、宽翻袖口、腰部束带、两粒扣） |
-| 居家 | 蓝白条纹三角内裤 + 蓝白条纹长筒袜（表演克制，不作特写） |
+| 居家 | 宽松的蓝白条纹针织毛衣 + 蓝白条纹长筒袜（人设与表情包设定；动画素材不做换装） |
 | 性格 | 文静、腼腆、怕生、容易害羞；说话轻声细语、短句 |
 | 家人 | 养父 Dr. Picsell Dois（PD），他叫「爸爸」 |
 
@@ -235,9 +232,9 @@ AI 生成动画的配方     源视频 → 透明动画的管线    运行在 DS
 
 ```
 ├── README.md  INSTALL.md  FEATURES.md  MAKE-YOUR-OWN-PET.md  CONFIG.md  API.md  CORDIS.md  openapi.yaml   # 说明 / 安装 / 功能详解 / 宠物制作指南 / 配置 / HTTP 接口 / Cordis 服务 / OpenAPI 规范
-├── prompts/           # ① 动画生成提示词配方（角色设定 + 绿幕规范 + 按秒分解，49 段与素材同名）
+├── prompts/           # ① 动画生成提示词配方（角色设定 + 绿幕规范 + 按秒分解，46 段与素材同名）
 ├── assets/            # 仓库展示用截图
-├── scripts/lance/     # ①' 静态立绘替代链（视频生成不可用时的素材生成器）
+├── scripts/lance/     # 素材生成：H3 出片管线（h3_*.py）+ 静态立绘替代链（clips.py 等）
 ├── tools/             # 开发工具：API 调试页、cordis-probe mock 服务商、DPI 探针
 ├── .github/workflows/ # CI：Safari/HEVC 转码流水线（macOS runner，手动触发 → 发布 assets-mov Release）
 ├── dsh-pet/           # ③ 插件（可独立 npm 发布）

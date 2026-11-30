@@ -1,0 +1,150 @@
+"""H3 视频 → 桌宠透明动画：抠绿、统一构图、编码 VP9-alpha webm。
+
+输入是 ComfyUI 出的绿幕 mp4（640×384、24fps、角色全身），输出与正式素材同规格：
+640×360、24fps、脚底贴 y=330、人物高 285px、`alpha_mode=1`。
+
+抠像用「绿色优势」而不是 ffmpeg 的 chromakey：白大褂与浅蓝体色都接近高亮，
+固定色距容易把衣角啃掉；按 G - max(R,B) 做软阈值，再对前景做去绿污染（despill），
+边缘更稳。整段只算一次包围盒并全程共用，避免逐帧对齐把动作抖掉。
+
+用法：
+    python h3_post.py in.mp4 动画名 [--trim 0.0] [--debug out.png]
+"""
+from __future__ import annotations
+
+import argparse
+import subprocess
+from pathlib import Path
+
+import numpy as np
+from PIL import Image
+
+from common import CANVAS_H, CANVAS_W, CHAR_H, FEET_Y, MAX_CHAR_W, encode_webm, ffmpeg
+
+# 抠像阈值：G 比 max(R,B) 高出这么多就判为背景；两档之间线性过渡。
+GREEN_LOW = 18.0
+GREEN_HIGH = 64.0
+# 背景亮度的下限：深色物体即使偏绿也不抠（角色线稿接近墨蓝，不会被误伤）。
+GREEN_MIN_LUMA = 60.0
+
+
+def decode_frames(path: Path):
+    """用 ffmpeg 解成 RGB 帧，逐帧 yield uint8[H,W,3]。"""
+    probe = subprocess.run(
+        [str(Path(ffmpeg()).with_name("ffprobe.exe")), "-v", "error", "-select_streams", "v:0",
+         "-show_entries", "stream=width,height", "-of", "csv=p=0", str(path)],
+        capture_output=True, text=True, check=True,
+    )
+    w, h = (int(x) for x in probe.stdout.strip().split(",")[:2])
+    proc = subprocess.Popen(
+        [ffmpeg(), "-v", "error", "-i", str(path), "-f", "rawvideo", "-pix_fmt", "rgb24", "-"],
+        stdout=subprocess.PIPE,
+    )
+    assert proc.stdout is not None
+    size = w * h * 3
+    try:
+        while True:
+            buf = proc.stdout.read(size)
+            if len(buf) < size:
+                break
+            yield np.frombuffer(buf, np.uint8).reshape(h, w, 3)
+    finally:
+        proc.stdout.close()
+        proc.wait()
+
+
+def key_green(rgb: np.ndarray) -> np.ndarray:
+    """绿幕 → RGBA：软阈值 alpha + 收边 + 去绿污染。
+
+    视频压缩会把绿色渗进角色边缘 1~2px，只按色差抠会留下一圈绿边；
+    这里对 alpha 做一次「收边」（低于 0.15 的直接归零、其余重映射），
+    再把所有像素的 G 压到 max(R,B) 附近——蓝白角色本身 G 不会高于 B，压不到。
+    """
+    r = rgb[:, :, 0].astype(np.float32)
+    g = rgb[:, :, 1].astype(np.float32)
+    b = rgb[:, :, 2].astype(np.float32)
+    dominance = g - np.maximum(r, b)
+    luma = 0.299 * r + 0.587 * g + 0.114 * b
+    t = np.clip((dominance - GREEN_LOW) / (GREEN_HIGH - GREEN_LOW), 0.0, 1.0)
+    bg = t * np.clip((luma - GREEN_MIN_LUMA) / 30.0, 0.0, 1.0)
+    alpha = np.clip((1.0 - bg - 0.15) / 0.85, 0.0, 1.0)
+    # 去绿污染：G 不得超过 max(R,B)，所有像素都压（透明处无所谓，边缘处去绿晕）
+    cap = np.maximum(r, b) + 2.0
+    g2 = np.minimum(g, cap)
+    out = np.stack([r, g2, b, alpha * 255.0], axis=2)
+    return np.clip(out, 0, 255).astype(np.uint8)
+
+
+def union_bbox(frames: list[np.ndarray], threshold: int = 16) -> tuple[int, int, int, int]:
+    """整段共用的 alpha 包围盒（帧越界时并集），保证缩放与落点全片一致。"""
+    x0, y0, x1, y1 = 10**9, 10**9, -1, -1
+    for rgba in frames:
+        a = rgba[:, :, 3]
+        ys, xs = np.nonzero(a > threshold)
+        if len(xs) == 0:
+            continue
+        x0, y0 = min(x0, int(xs.min())), min(y0, int(ys.min()))
+        x1, y1 = max(x1, int(xs.max())), max(y1, int(ys.max()))
+    if x1 < 0:
+        raise SystemExit("整段没有前景：抠像阈值可能不对")
+    return x0, y0, x1, y1
+
+
+def compose(rgba: np.ndarray, box: tuple[int, int, int, int], scale: float, ox: float, oy: float) -> Image.Image:
+    """把抠好的整帧按统一缩放/落点画进 640×360 透明画布。"""
+    im = Image.fromarray(rgba, "RGBA")
+    if scale != 1.0:
+        im = im.resize((max(1, round(im.width * scale)), max(1, round(im.height * scale))), Image.LANCZOS)
+    canvas = Image.new("RGBA", (CANVAS_W, CANVAS_H), (0, 0, 0, 0))
+    canvas.alpha_composite(im, (round(ox), round(oy)))
+    return canvas
+
+
+def process(src: Path, name: str, *, anchor: Path | None = None, trim: float = 0.0,
+            debug: Path | None = None, fps: int = 24):
+    """完整后处理：解码 → 抠像 → 统一构图 → 编码。
+
+    anchor 给一张「标准站姿」绿幕帧时，用它算出的缩放/落点套到整段——
+    所有动作共用同一套变换，切换时人物大小与脚底线完全一致；
+    不给则退回本段的并集包围盒。
+    """
+    raw = [key_green(f) for f in decode_frames(src)]
+    if trim > 0:
+        raw = raw[: max(2, round((len(raw) / fps - trim) * fps))]
+    if anchor is not None:
+        box = union_bbox([key_green(np.array(Image.open(anchor).convert("RGB")))])
+    else:
+        box = union_bbox(raw)
+    x0, y0, x1, y1 = box
+    bw, bh = x1 - x0 + 1, y1 - y0 + 1
+    scale = min(CHAR_H / bh, MAX_CHAR_W / bw)
+    # 包围盒底边贴脚底线，水平中心贴画布中心
+    ox = CANVAS_W / 2 - (x0 + x1 + 1) / 2 * scale
+    oy = FEET_Y - (y1 + 1) * scale
+    frames = [compose(f, box, scale, ox, oy) for f in raw]
+    if debug is not None:
+        mid = frames[len(frames) // 2]
+        bg = Image.new("RGB", (CANVAS_W, CANVAS_H), (245, 250, 255))
+        bg.paste(mid, (0, 0), mid)
+        debug.parent.mkdir(parents=True, exist_ok=True)
+        bg.save(debug)
+    from common import WEBM
+    out = WEBM / (name + ".webm")
+    encode_webm(iter(frames), out, fps=fps)
+    return out
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description="H3 绿幕视频 → 桌宠 webm")
+    ap.add_argument("src")
+    ap.add_argument("name")
+    ap.add_argument("--trim", type=float, default=0.0, help="裁掉末尾多少秒")
+    ap.add_argument("--anchor", default="", help="标准站姿关键帧（统一缩放与落点）")
+    ap.add_argument("--debug", default="")
+    a = ap.parse_args()
+    out = process(Path(a.src), a.name, anchor=Path(a.anchor) if a.anchor else None,
+                  trim=a.trim, debug=Path(a.debug) if a.debug else None)
+    print(out, out.stat().st_size // 1024, "KB")
+
+if __name__ == "__main__":
+    main()

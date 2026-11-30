@@ -2,9 +2,9 @@
 
 > 返回 [README](README.md) ｜ 全流程：AI 提示词 → 绿幕视频 → 透明动画 → 插件 → 发布。换角色、换动作、换风格，均可复现。
 >
-> **本仓库的现状**：兰斯版的 49 段素材不是视频转来的，而是用 `Reference/` 立绘 + `scripts/lance/`
-> 程序化轻动效直接合成的（原因：本地视频生成工具 MiniMax H3 尚未部署）。这条替代链见下面的 ①'；
-> 本文件 ①~② 的正式链保持不变，将来按提示词生成绿幕视频后可以无缝替换同名 webm。
+> **本仓库的现状**：兰斯版的 46 段素材由本地 ComfyUI 跑的 **MiniMax H3** 生成（绿幕 → 抠像 →
+> VP9-alpha），完整流程与脚本见 `scripts/lance/` 的 README；画风由一张「标准站姿」母版锁死。
+> 没有视频生成工具时，还有一条 `scripts/lance/clips.py` 的静态立绘替代链（见 ①'）可兜底。
 
 ## ① 提示词 → 源视频
 
@@ -31,14 +31,14 @@
 - 三段共用同一条地面线、同一角色大小；生成后先比对「入睡尾帧 = 循环首帧 = 醒来首帧」「醒来尾帧 = 入睡首帧」再进素材链。
 - 素材链其余步骤不变（同样落 `dsh-pet/assets/webm/`），最后把三个名字写进配置的 `animations.sleep`：一套 = `start` / `loop` / `end` 各一个候选数组，可以配多套（蹲着睡、趴着睡…）；结构见 `dsh-pet/assets/config.jsonc` 里的 `sleep` 注释。
 
-## ①' 没有视频生成工具时：静态立绘替代链（本仓库现状）
+## ①' 没有视频生成工具时：静态立绘替代链（fallback）
 
 素材不是视频，而是「透明立绘 + 程序化轻动效」直接编码成与正式素材同规格的 VP9-alpha webm。
 脚本在 `scripts/lance/`，只依赖 Python 3 + Pillow + numpy + ffmpeg：
 
 ```sh
 cd scripts/lance
-python clips.py                 # 49 段动画 → dsh-pet/assets/webm/（已存在则跳过）
+python clips.py                 # 46 段动画 → dsh-pet/assets/webm/（已存在则跳过）
 python clips.py --force         # 全部重出；--only 名字子串 只重出一段
 python clips.py --sheet x.png   # 只出接触表，检查构图/大小是否统一
 python stills.py                # logo / 6 张通知图标 / 表情包 / 角色参考图
@@ -77,7 +77,8 @@ python encode_thumbs.py      # 转码 640×360 播放变体 → step04/
 
 > **上游原素材全部采用路线 B**（全部动作均为 PR 手工抠像）：对"含第三方物品/透明边缘复杂"的动作，自动 HSV 抠像易残边或误抠，PR 手动遮罩更精细。两条路线产出同一级 `step02/`，后续步骤完全一致；`chroma_step02.py` 保留为自动化兜底，任何动作仍可一键自动生成。
 >
-> **兰斯版**没有走这两条路线（见 ①'）：素材直接由静态立绘合成，因此 `video/`、`step0*/`、`pr/` 目前都是空的。
+> **兰斯版正式素材**走的是 `scripts/lance/h3_batch.py`（ComfyUI + MiniMax H3）这条链，没有进 `video/`，
+> 所以 `video/`、`step0*/`、`pr/` 目前是空的。
 
 ## ②.5 🍎 Safari/HEVC 兼容素材（macOS 专用 mov）
 
