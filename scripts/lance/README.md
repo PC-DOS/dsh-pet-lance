@@ -36,8 +36,6 @@ python h3_batch.py clips --only 待机   # 只补某几段；--force 重出
 - 所有片段共用 `stand.png` 算出的缩放与落点：人物高 285px、脚底 y=330、水平居中。
 - 编码 VP9-alpha（`alpha_mode=1`），与插件原有素材同规格。
 
-> 居家装：四足角色画「三角内裤」会被模型画成裸体，故正式素材改为**宽松的蓝白条纹毛衣 + 长筒袜**，
-> 既保留角色设定里的条纹元素，也避免不合适的画面；`config.jsonc` 的人设与表情包描述已同步。
 
 ## 静态立绘替代链（fallback）
 
@@ -57,7 +55,7 @@ python clips.py                 # 静态链：全量生成 assets/webm/*.webm，
 python clips.py --force         # 全部重出
 python clips.py --only 待机     # 只重出名字含「待机」的片段
 python clips.py --sheet x.png   # 只出接触表（每段取中间帧拼一张），检查构图/大小
-python stills.py                # logo.png / notify-*.png ×6 / memes ×11 / main-character.png
+python stills.py                # logo.png / notify-*.png ×6 / memes ×10 / main-character.png
 python stills.py --only memes   # 只出某一类
 python gifs.py                  # README 预览 GIF → assets/preview/（--force 重出）
 ```
@@ -73,7 +71,7 @@ python gifs.py                  # README 预览 GIF → assets/preview/（--forc
 | `common.py` | 路径、ffmpeg 探测、RGBA 帧流 → VP9-alpha 编码、编码后自检 |
 | `art.py` | 静态链：立绘加载与构图、动作曲线、头顶贴纸、片段数据结构 `Clip` |
 | `clips.py` | 静态链片段表 |
-| `stills.py` | 静态素材：插件图标、6 张系统通知图标、11 张表情包、角色三视图参考图 |
+| `stills.py` | 静态素材：插件图标、6 张系统通知图标、10 张表情包、角色三视图参考图 |
 | `gifs.py` | webm → 浅底 GIF（README 展示用，不进 npm 包） |
 
 ## 规格（两条链共用，别改）
@@ -99,6 +97,5 @@ python gifs.py                  # README 预览 GIF → assets/preview/（--forc
 
 - H3 对四足角色的抬蹄、抓握、脱衣这类动作容易把形体拉坏，提示词刻意只做头/身体/翅膀/光点的小动作；
   换装用「光点显形」代替真的脱衣服。
-- 居家装做成条纹毛衣而不是三角内裤：模型会把四足角色的内裤画成裸体，毛衣既保留条纹元素也足够得体。
 - 睡觉是「站着打盹」（马可以站着睡）：靠低头、闭眼、明暗与 z 表现，不做躺卧。
 - 静态链只有轻动效（呼吸、摇摆、悬空、抖翅、缩团、明暗、贴纸），没有骨骼动作。

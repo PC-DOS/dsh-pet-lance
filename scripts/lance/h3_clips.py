@@ -150,7 +150,6 @@ CLIPS: list[Clip] = [
     Clip("轻轻叹气", 90, "stand", "stand",
          "His back sinks a little, he exhales a long breath and his wings droop; then he shakes his "
          "wings lightly and straightens up."),
-    # ===== 居家 =====
     # ===== 余额 =====
     Clip("余额·宽裕", 73, "stand", "stand",
          "He looks pleased: a small hop in place, wings flapping, a few gold coins float up around him "

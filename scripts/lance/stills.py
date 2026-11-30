@@ -148,7 +148,6 @@ MEMES: dict[str, tuple[str, tuple[str, tuple[int, int, int, int]]]] = {
     "别过头": ("哼……才、才没有。", COAT_HEAD),
     "蹄子不行": ("蹄子笨……帮不上忙……", FRONT_HEAD),
     "白大褂": ("穿好了，可以出门了。", COAT_HEAD),
-    "居家": ("家、家里就不用穿外套了吧……", FRONT_HEAD),
     "开心": ("今天也辛苦啦，爸爸！", FRONT_HEAD),
     "认真": ("兰儿在认真看哦。", COAT_HEAD),
 }

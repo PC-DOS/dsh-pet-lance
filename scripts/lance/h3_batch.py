@@ -7,7 +7,6 @@
 
 关键帧统一放在 assets/h3/keyframes/：
   stand  参考立绘（常服 3/4 站姿）合成在纯绿上——它是所有动作的首帧，画风由此锁定
-  home   居家装（条纹短裤+长袜），由 stand 派生
   sleep  站着睡着的姿态，由 stand 派生
   drag   被拎起悬空的姿态，由 stand 派生
 """
@@ -34,21 +33,6 @@ def build_stand_ref() -> Path:
     KEYFRAMES.mkdir(parents=True, exist_ok=True)
     out = KEYFRAMES / "stand_ref.png"
     src = Image.open(REF / "常服立绘侧方视角2.png").convert("RGBA")
-    src = src.crop(src.getchannel("A").getbbox())
-    h, feet = 320, 356
-    s = h / src.height
-    src = src.resize((round(src.width * s), h), Image.LANCZOS)
-    canvas = Image.new("RGBA", (640, 384), (0, 255, 0, 255))
-    canvas.alpha_composite(src, ((640 - src.width) // 2, feet - h))
-    canvas.convert("RGB").save(out)
-    return out
-
-
-def build_home_ref() -> Path:
-    """居家立绘（正视图）→ 640×384 纯绿种子帧；居家装用正视图才看得清。"""
-    KEYFRAMES.mkdir(parents=True, exist_ok=True)
-    out = KEYFRAMES / "home_ref.png"
-    src = Image.open(REF / "内衣立绘前方视角1（红晕）.png").convert("RGBA")
     src = src.crop(src.getchannel("A").getbbox())
     h, feet = 320, 356
     s = h / src.height

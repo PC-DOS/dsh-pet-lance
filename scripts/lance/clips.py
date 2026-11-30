@@ -64,7 +64,6 @@ CLIPS: list[Clip] = [
     Clip("想爸爸了", 4.2, "coat34", "nod", dim_to=0.94, overlays=[("dots", {"dx": 60}, 1.0)]),
     Clip("缩成一团", 3.2, "coat34", "squash"),
     Clip("轻轻叹气", 3.8, "coat34", "breathe", dim_to=0.9, overlays=[("sweat", {}, 1.2)]),
-    # ===== 居家：白大褂 ↔ 条纹内裤的交叉淡化（两张立绘同底稿，淡化不位移） =====
     # ===== 余额档位（低→高消耗） =====
     Clip("余额·宽裕", 3.2, "coat34", "hop", {"height": 14},
          overlays=[("money", {"mood": "ok"}, 0.2), ("sparkle", {"spots": [(256, 240), (388, 226)]}, 0.2)]),
