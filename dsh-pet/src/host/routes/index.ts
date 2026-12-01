@@ -21,6 +21,7 @@ import { handleMenuRoutes } from './menu.ts';
 import { handleMemoryRoutes } from './memory.ts';
 import { handleMotionRoutes } from './motion.ts';
 import { handlePlaybackRoutes } from './playback.ts';
+import { handlePresenceRoutes } from './presence.ts';
 import { handleSessionRoutes } from './session.ts';
 import { handleStateRoutes } from './state.ts';
 import { handleSleepRoutes } from './sleep.ts';
@@ -34,6 +35,7 @@ const HANDLERS: readonly RouteHandler[] = [
   handleDesktopRoutes,
   handleMenuRoutes,
   handleStateRoutes,
+  handlePresenceRoutes,
   handleSessionRoutes,
   handleBalanceRoutes,
   handleEnvironmentRoutes,

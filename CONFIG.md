@@ -33,6 +33,8 @@ DSH 设置 → 「桌宠配置」：
 
 - 每只宠物：`id`（标识）／`size`（宽度 px）／`sizePercent`（可选，屏幕宽度百分比 1–100；写了就按窗口宽收口、`size` 作上限）／`balanceEnabled`（是否启用余额功能，必填布尔）／`display`（web/desktop/both/none，必填，见上）／`position`（corner 四角之一 + marginX/marginY 边距）
 - 余额刷新周期：`eventsRefreshSec.balance`（秒）——余额数据刷新与余额动画触发的间隔，启动时立即触发一次，之后按此周期循环（默认 1800）
+- 碎碎念 / 梦话周期：`eventsRefreshSec.whisper` / `.sleepTalk`（秒，默认 300 / 60）——设置页「AI 模型与对话上下文」里可直接改，不必手改配置文件；手改时注意 `eventsRefreshSec` 整段替换
+- **不可见时暂停自动生成**：浏览器页面最小化/切走或桌面窗隐藏时，宿主跳过自动碎碎念与梦话，不产生模型调用；恢复可见后下一拍补一句。手动碎碎念、对话与右键菜单操作不受影响
 - 设置页的修改保存到用户层 `$DSH_HOME/dsh-pet/main-config.jsonc`（**完整宠物列表**，覆盖包内默认）；「同步」把包内 `config.jsonc` 原文整份写入该文件（等价于回落默认，但文件保留下来、可直接编辑）
 
 ## 方式三：手动编辑配置文件（高级，任意自由配置）
