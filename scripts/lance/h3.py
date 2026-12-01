@@ -107,9 +107,10 @@ def wait(prompt_id: str, timeout: float = 7200) -> dict:
         except Exception:
             hist = {}
         item = hist.get(prompt_id)
+        # 失败也会进 history，但 completed=false；只看 completed 会一直轮询到 timeout。
+        if item and item.get("status", {}).get("status_str") == "error":
+            raise RuntimeError("ComfyUI 执行失败：" + json.dumps(item.get("status"), ensure_ascii=False)[:800])
         if item and item.get("status", {}).get("completed"):
-            if item.get("status", {}).get("status_str") == "error":
-                raise RuntimeError("ComfyUI 执行失败：" + json.dumps(item.get("status"), ensure_ascii=False)[:800])
             return item
         if time.time() - last > 60:
             last = time.time()

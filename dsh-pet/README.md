@@ -4,13 +4,13 @@
 文静、腼腆、怕生，披着白大褂站在桌面上：会呼吸、抖翅膀、追蝴蝶、偷偷看你、缩成一团，困了就站着打盹；
 你忙起来他跟着换工作状态，闲下来会小声碎碎念，也乐意陪你聊两句。
 
-- 46 段透明动画（VP9-alpha webm），多开、能上桌面、跟随 DSH 会话事件
+- 50 段透明动画（VP9-alpha webm），多开、能上桌面、跟随 DSH 会话事件
 - 人设 / 台词 / 表情包都在 `assets/config.jsonc`，想改口吻不用碰代码
 - 本仓库是个人二创改版：插件框架来自 [PC2005-cloud/dsh-pet](https://github.com/PC2005-cloud/dsh-pet)
 
 安装与完整文档见仓库根目录的 `README.md` / `INSTALL.md`。
 
-> 素材说明：46 段动画由本地 ComfyUI 的 MiniMax H3 生成（绿幕 → 抠像 → VP9-alpha），
+> 素材说明：50 段动画由本地 ComfyUI 的 MiniMax H3 生成（绿幕 → 抠像 → VP9-alpha），
 > 画风由统一母版锁定；管线见 `scripts/lance/h3_*.py`。
 
 许可：代码 MIT；角色「兰斯」及立绘版权归仓库所有者，公开使用/分发前请先取得许可；

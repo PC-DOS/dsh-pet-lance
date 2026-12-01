@@ -1,4 +1,4 @@
-"""H3 批量出片：关键帧 → 49 段 mp4 → 抠像/归一化 → assets/webm。
+"""H3 批量出片：关键帧 → 50 段 mp4 → 抠像/归一化 → assets/webm。
 
     python h3_batch.py keyframes          # 只做 4 张关键帧（stand 由立绘合成，其余由 H3 派生）
     python h3_batch.py clips --only 待机   # 出片（可断点续跑，已存在的 mp4 跳过）
@@ -21,7 +21,7 @@ from PIL import Image
 
 from common import ASSETS, REF, REPO, WEBM
 from h3 import KEYFRAMES, RAW, frame, generate
-from h3_clips import CLIPS, KEYFRAME_PROMPTS, prompt_of
+from h3_clips import CLIPS, KEYFRAME_PROMPTS, SEED_OVERRIDE, prompt_of
 from h3_post import process
 
 H3_DIR = REPO / "assets" / "h3"
@@ -90,7 +90,8 @@ def run_clips(kf: dict[str, Path], only: str = "", force: bool = False) -> None:
         for attempt in (1, 2):
             try:
                 generate(prompt_of(clip), out, first=kf[clip.first], last=kf[clip.last],
-                         length=clip.frames, steps=STEPS, seed=zlib.crc32(clip.name.encode()) % 1000000,
+                         length=clip.frames, steps=STEPS,
+                         seed=SEED_OVERRIDE.get(clip.name, zlib.crc32(clip.name.encode()) % 1000000),
                          prefix="video/lance/clip")
                 break
             except Exception as exc:  # 单段失败不拖垮整批：记下、重试一次、仍失败就跳过

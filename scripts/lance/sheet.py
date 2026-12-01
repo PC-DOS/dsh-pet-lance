@@ -30,7 +30,7 @@ CELL_W, CELL_H = 480, 270
 def frame_of(name: str, sec: float, out: Path) -> None:
     subprocess.run(
         [ffmpeg(), "-v", "error", "-y", "-c:v", "libvpx-vp9", "-ss", str(sec),
-         "-i", str(WEBM / (name + ".webm")), "-frames:v", "1", str(out)],
+         "-i", str(WEBM / (name + ".webm")), "-frames:v", "1", "-update", "1", str(out)],
         check=True,
     )
 
@@ -49,7 +49,7 @@ def main() -> None:
         big = ImageFont.load_default(26)
         small = ImageFont.load_default(18)
     d.text((24, 12), "兰斯 · 桌宠素材预览", font=big, fill=(5, 46, 77))
-    d.text((cols * CELL_W - 300, 16), "46 段 · VP9-alpha · 640×360", font=small, fill=(90, 120, 150))
+    d.text((cols * CELL_W - 300, 16), "50 段 · VP9-alpha · 640×360", font=small, fill=(90, 120, 150))
     with tempfile.TemporaryDirectory() as td:
         for i, (name, sec) in enumerate(PICKS):
             png = Path(td) / f"{i}.png"

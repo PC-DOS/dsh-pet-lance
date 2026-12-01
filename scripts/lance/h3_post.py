@@ -17,7 +17,7 @@ import subprocess
 from pathlib import Path
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageFilter
 
 from common import CANVAS_H, CANVAS_W, CHAR_H, FEET_Y, MAX_CHAR_W, encode_webm, ffmpeg
 
@@ -26,6 +26,59 @@ GREEN_LOW = 18.0
 GREEN_HIGH = 64.0
 # 背景亮度的下限：深色物体即使偏绿也不抠（角色线稿接近墨蓝，不会被误伤）。
 GREEN_MIN_LUMA = 60.0
+
+# 可爱标志（空白小卷轴）在侧身/转身帧里被 H3 画成偏黄的色块。
+# 这两段直接做帧级抹除：检测暖黄像素 → 膨胀到描边 → 用周围的体色填掉，连色块和卷轴边一起消失。
+ERASE_MARK_CLIPS = frozenset({"用翅膀比心", "原地转圈", "待机浮空", "睡觉·呼吸"})
+
+# 每段后腿黄块的粗略活动范围（640×360）：只在这块区域里找暖色，避免误伤脸和腮红。
+MARK_ROI: dict[str, tuple[int, int, int, int]] = {
+    "用翅膀比心": (250, 140, 390, 270),
+    "原地转圈": (270, 140, 390, 270),
+    "待机浮空": (240, 130, 350, 250),
+    "睡觉·呼吸": (240, 140, 360, 260),
+}
+
+
+def erase_cutie_mark(rgba: np.ndarray, roi: tuple[int, int, int, int] | None = None) -> np.ndarray:
+    """抹掉臀部偏黄的卷轴色块：只选下半身暖黄/米黄像素，用冷调体色覆盖。"""
+    r = rgba[:, :, 0].astype(np.float32)
+    g = rgba[:, :, 1].astype(np.float32)
+    b = rgba[:, :, 2].astype(np.float32)
+    a = rgba[:, :, 3]
+    # 暖黄：R/G 明显高于 B；绿色背景 R 极低，腮红 G 不高于 B，都会被排除。
+    warm = (
+        (a > 128)
+        & (r > 145)
+        & (g > 130)
+        & (b < 232)
+        & ((r - b) > 3)
+        & ((r - b) < 130)
+        & ((g - b) > 2)
+        & ((g - b) < 130)
+    )
+    # 只取指定 ROI（没给就退回身体下半部）：脸部腮红也可能偏暖，绝不能把眼睛和嘴一起填掉。
+    if roi is not None:
+        x0, y0, x1, y1 = roi
+        keep = np.zeros_like(warm)
+        keep[y0:y1, x0:x1] = warm[y0:y1, x0:x1]
+        warm = keep
+    else:
+        h = rgba.shape[0]
+        warm[: int(h * 0.42), :] = False
+    if int(warm.sum()) < 20:
+        return rgba
+    seed = Image.fromarray((warm * 255).astype(np.uint8), "L")
+    # 膨胀盖住卷轴的深色描边，再羽化边缘；MaxFilter 核必须是奇数。
+    grown = seed.filter(ImageFilter.MaxFilter(11)).filter(ImageFilter.GaussianBlur(3))
+    mask = np.asarray(grown, dtype=np.float32) / 255.0
+    # 体色接近白；用偏亮的冷白填，比就近取样更不容易把线稿阴影带进来。
+    fill = np.array([240.0, 244.0, 248.0], dtype=np.float32)
+    m = mask[:, :, None]
+    rgb = rgba[:, :, :3].astype(np.float32) * (1.0 - m) + fill * m
+    out = rgba.copy()
+    out[:, :, :3] = np.clip(rgb, 0, 255).astype(np.uint8)
+    return out
 
 
 def decode_frames(path: Path):
@@ -109,6 +162,8 @@ def process(src: Path, name: str, *, anchor: Path | None = None, trim: float = 0
     不给则退回本段的并集包围盒。
     """
     raw = [key_green(f) for f in decode_frames(src)]
+    if name in ERASE_MARK_CLIPS:
+        raw = [erase_cutie_mark(f, MARK_ROI.get(name)) for f in raw]
     if trim > 0:
         raw = raw[: max(2, round((len(raw) / fps - trim) * fps))]
     if anchor is not None:

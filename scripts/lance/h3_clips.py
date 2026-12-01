@@ -1,7 +1,7 @@
-"""兰斯 49 段动作的 H3 提示词表与关键帧定义。
+"""兰斯 50 段动作的 H3 提示词表与关键帧定义。
 
 每段都以 `stand` / `home` / `sleep` / `drag` 四张关键帧里的两张做首尾（首尾相同即循环），
-所以 49 段动画的首帧完全一致——这既是画风统一的来源，也是插件里动作之间无缝切换的前提。
+所以 50 段动画的首帧完全一致——这既是画风统一的来源，也是插件里动作之间无缝切换的前提。
 
 `h3_batch.py` 读这张表出片；改动作只改这里。
 """
@@ -26,10 +26,10 @@ STYLE = (
     "2D illustration animation that matches the reference image exactly: same soft pastel anime "
     "style, same character design, same line weight, same colors. Lance is a cute quadruped "
     "pegasus pony, slender and slightly feminine young male; pale white body with a faint blue "
-    "tint; big fluffy sky-blue mane and a long wavy sky-blue tail; big sky-blue eyes; small "
-    "folded feathered wings on his back; a white lab coat with wide folded cuffs, a belted waist "
-    "and two buttons; a small cream-colored blank scroll cutie mark on his flank. He stands on "
-    "four hooves and has hooves and wings only, never human hands or arms. "
+    "tint; big fluffy sky-blue mane and a long wavy sky-blue tail; big sky-blue eyes; a pair of "
+    "small folded feathered wings on his back (exactly two wings); a white lab coat with wide folded "
+    "cuffs, a belted waist and two buttons; a small pale-cream blank scroll cutie mark on his flank, "
+    "never yellow. He stands on four hooves and has hooves and wings only, never human hands or arms. "
     "Static locked camera, full body centered with a safe margin on every side, perfectly flat "
     "chroma-key green (#00FF00) background, no shadow on the background, no floor, no text, no "
     "watermark, no extra characters. Smooth 24fps animation, consistent design in every frame."
@@ -71,6 +71,26 @@ CLIPS: list[Clip] = [
     Clip("待机浮空", 90, "stand", "stand",
          "He spreads his small wings, lifts a little off the ground and hovers, hooves dangling, body "
          "bobbing gently; then he settles back onto the ground and folds his wings."),
+    Clip("待机·偷溜泡温泉", 107, "stand", "stand",
+         "A soft white towel drapes around his neck and warm steam curls up from a small wooden bucket "
+         "on the ground beside him. He glances left and right to make sure no one is watching, tiptoes "
+         "a few small steps in place with a happy little shiver, hugs the towel with one wing, then "
+         "settles with a content sigh as the steam drifts around him. His mouth stays closed."),
+    Clip("待机·吃巧克力蛋糕", 107, "stand", "stand",
+         "A small checked picnic cloth appears on the ground in front of his front hooves, with a "
+         "slice of chocolate cake on a tiny plate. He lowers his head all the way down to the plate, "
+         "takes a small careful bite, chews with his mouth mostly closed, ears wiggling happily, a few "
+         "crumbs on the plate; he licks a little frosting from his muzzle and settles back with a shy, "
+         "content look. The plate stays on the ground, not floating. His hooves stay on the ground."),
+    Clip("待机·喝热可可", 107, "stand", "stand",
+         "A small mug of hot cocoa with a straw sits on a low wooden stool on the ground in front of "
+         "him, steam rising. He lowers his head all the way down to the mug, brings his muzzle close to "
+         "the straw, takes a small sip, then lifts his head with a soft satisfied breath. His mouth "
+         "stays closed around the straw, and the mug stays on the stool."),
+    Clip("待机·看雪", 107, "stand", "stand",
+         "Soft snowflakes begin to fall around him. He looks up with quiet delight, catches a flake on "
+         "his nose and sneezes very softly, then smiles and watches the snow drift down; wings tucked, "
+         "hooves still, mouth closed except for the tiny sneeze."),
     # ===== 转向 / 拖拽 =====
     Clip("转身回眸", 73, "stand", "stand",
          "He turns his body to the side in place, glances back over his shoulder toward the camera, "
@@ -81,8 +101,9 @@ CLIPS: list[Clip] = [
          "A shy reaction: he flinches slightly, cheeks turn pink, he lowers his head and hides part of "
          "his face behind one wing, then slowly peeks out and settles back."),
     Clip("点击回应·受惊抖翅", 73, "stand", "stand",
-         "He is startled: a small jump, wings snap open with a quick flutter, ears flatten, a little "
-         "sweat drop appears; then he calms down and folds his wings."),
+         "He is startled: a small jump and a quick shiver, but his wings stay folded and pressed tight "
+         "against his back the whole time; ears flatten, a little sweat drop appears, then he calms "
+         "down. He has exactly two folded wings, never three and never an open fan of feathers."),
     Clip("点击回应·小声应答", 73, "stand", "stand",
          "He looks up toward the camera, ears turning forward, and nods once gently, as if answering "
          "quietly, then returns to the neutral pose."),
@@ -174,11 +195,16 @@ CLIPS: list[Clip] = [
          "He lowers his head and mutters quietly to himself with tiny nods, mane swaying; he glances "
          "up once, then looks down again."),
     Clip("碎碎念·偷偷抬眼", 90, "stand", "stand",
-         "He peeks up at the camera from under his mane while muttering softly, then drops his gaze "
-         "shyly and keeps talking to himself."),
+         "Begin in the reference pose. He lowers his head toward his chest and turns his muzzle a "
+         "little toward the camera; his eyes peek up shyly from under his mane. He raises the tip of "
+         "one wing to cover his mouth and muzzle completely, hiding his closed mouth, then holds this "
+         "shy pose for a moment and lowers the wing, lifting his head back to the reference pose. He "
+         "has exactly two wings. No open mouth, no teeth, no tongue; the mouth stays hidden."),
     Clip("碎碎念·甩尾", 90, "stand", "stand",
-         "He talks quietly to himself while his tail swishes lazily left and right, head tilted a "
-         "little."),
+         "His face stays completely still in a gentle closed smile for the whole clip: the corners of "
+         "his mouth stay lifted, lips closed, no talking, no mouth movement, no teeth, no tongue. Only "
+         "his long tail swishes lazily left and right; his ears twitch once and his head stays still. "
+         "The smile does not change."),
     # ===== 工作状态 =====
     Clip("工作状态·思考", 90, "stand", "stand",
          "He looks up thoughtfully and tilts his head; three small round dots appear above his head "
@@ -205,6 +231,15 @@ CLIPS: list[Clip] = [
          "He wakes: his eyes open, he lifts his head, spreads his wings in a small stretch while "
          "staying on all four hooves, then stands in the neutral pose."),
 ]
+
+# 返修段用的固定随机种子：同一段重出时换种子，避免复现同一个崩形/多翼/黄块。
+# 新段默认仍用名字的 crc32，稳定可复现；只有需要逃离坏样本的段才在这里点掉。
+SEED_OVERRIDE: dict[str, int] = {
+    "碎碎念·偷偷抬眼": 2026120133,
+    "碎碎念·甩尾": 2026120151,
+    "点击回应·受惊抖翅": 2026120105,
+    "待机·喝热可可": 2026120112,
+}
 
 # 关键帧：由上一张关键帧二次生成，保持同一套画风与设计。
 KEYFRAME_PROMPTS: dict[str, str] = {

@@ -2,7 +2,7 @@
 
 > 返回 [README](README.md) ｜ 全流程：AI 提示词 → 绿幕视频 → 透明动画 → 插件 → 发布。换角色、换动作、换风格，均可复现。
 >
-> **本仓库的现状**：兰斯版的 46 段素材由本地 ComfyUI 跑的 **MiniMax H3** 生成（绿幕 → 抠像 →
+> **本仓库的现状**：兰斯版的 50 段素材由本地 ComfyUI 跑的 **MiniMax H3** 生成（绿幕 → 抠像 →
 > VP9-alpha），完整流程与脚本见 `scripts/lance/` 的 README；画风由一张「标准站姿」母版锁死。
 > 没有视频生成工具时，还有一条 `scripts/lance/clips.py` 的静态立绘替代链（见 ①'）可兜底。
 
@@ -38,7 +38,7 @@
 
 ```sh
 cd scripts/lance
-python clips.py                 # 46 段动画 → dsh-pet/assets/webm/（已存在则跳过）
+python clips.py                 # 50 段动画 → dsh-pet/assets/webm/（已存在则跳过）
 python clips.py --force         # 全部重出；--only 名字子串 只重出一段
 python clips.py --sheet x.png   # 只出接触表，检查构图/大小是否统一
 python stills.py                # logo / 6 张通知图标 / 表情包 / 角色参考图

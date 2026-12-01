@@ -1,4 +1,4 @@
-"""把 49 段 H3 出片的中段帧拼成接触表，肉眼过一遍有没有崩形/出框/掉色。
+"""把 50 段 H3 出片的中段帧拼成接触表，肉眼过一遍有没有崩形/出框/掉色。
 
     python h3_review.py tmp\review.png
 """
@@ -28,7 +28,7 @@ def mid_frame(src: Path, out: Path) -> bool:
     except ValueError:
         dur = 3.0
     r = subprocess.run([ffmpeg(), "-v", "error", "-y", "-ss", f"{dur/2:.2f}", "-i", str(src),
-                        "-frames:v", "1", str(out)], capture_output=True)
+                        "-frames:v", "1", "-update", "1", str(out)], capture_output=True)
     return r.returncode == 0 and out.exists()
 
 

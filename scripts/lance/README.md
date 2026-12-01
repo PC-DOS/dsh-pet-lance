@@ -2,7 +2,7 @@
 
 素材有两条链，**默认走 H3**：
 
-1. **MiniMax H3（正式素材，当前仓库里的 46 段就是这条链出的）**：ComfyUI 本地出绿幕视频 →
+1. **MiniMax H3（正式素材，当前仓库里的 50 段就是这条链出的）**：ComfyUI 本地出绿幕视频 →
    抠像 → 640×360 VP9-alpha webm。风格由一张「标准站姿」母版锁死，所有动作共用同一首帧。
 2. **静态立绘替代链（fallback）**：没有视频生成工具时，用 `Reference/` 立绘 + 程序化轻动效合成。
 
@@ -14,7 +14,7 @@
 ```sh
 cd scripts/lance
 python h3_batch.py keyframes     # 4 张关键帧：stand / home / sleep / drag（约 8 分钟）
-python h3_batch.py clips         # 46 段 mp4 → assets/h3/raw/（可断点续跑）
+python h3_batch.py clips         # 50 段 mp4 → assets/h3/raw/（可断点续跑）
 python h3_batch.py post          # mp4 → 抠像 → assets/webm/*.webm
 python h3_batch.py all           # 三步一起
 python h3_batch.py clips --only 待机   # 只补某几段；--force 重出
@@ -23,7 +23,7 @@ python h3_batch.py clips --only 待机   # 只补某几段；--force 重出
 **画风一致的关键**（`h3.py` / `h3_batch.py`）：
 
 - `stand.png` 由参考立绘经 H3 转译一次得到；`home` / `sleep` / `drag` 再由 `stand` 派生。
-- 46 段动作全部 `first_frame=last_frame=<关键帧>`：首尾同帧既保证循环无缝，也让每个动作的第一帧
+- 50 段动作全部 `first_frame=last_frame=<关键帧>`：首尾同帧既保证循环无缝，也让每个动作的第一帧
   与其它动作完全一致（插件切换动画时不会跳画风）。
 - 生成参数：640×384、24fps、12 步、`res_multistep` + `simple`、不带音频；帧数按 17k+5 取
   73（3.0s）/ 90（3.8s）/ 107（4.5s）。
@@ -65,7 +65,7 @@ python gifs.py                  # README 预览 GIF → assets/preview/（--forc
 | 文件 | 职责 |
 | --- | --- |
 | `h3.py` | ComfyUI 客户端：上传关键帧、拼 H3 工作流、提交/轮询/下载 mp4 |
-| `h3_clips.py` | **H3 片段表**：46 段的帧数、首尾关键帧与动作提示词；`STYLE` 是共用画风描述 |
+| `h3_clips.py` | **H3 片段表**：50 段的帧数、首尾关键帧与动作提示词；`STYLE` 是共用画风描述 |
 | `h3_batch.py` | H3 批处理：关键帧 → 出片 → 后期，断点续跑 |
 | `h3_post.py` | 绿幕 mp4 → 抠像 → 统一构图 → VP9-alpha webm |
 | `common.py` | 路径、ffmpeg 探测、RGBA 帧流 → VP9-alpha 编码、编码后自检 |

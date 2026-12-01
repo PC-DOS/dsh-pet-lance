@@ -2,12 +2,12 @@
 
 <p align="center">
   <img alt="platform" src="https://img.shields.io/badge/platform-DeepSeek%20Harness%20Web%20%2F%20Desktop-8A2BE2">
-  <img alt="assets" src="https://img.shields.io/badge/assets-46%20VP9--alpha%20clips-ff69b4">
+  <img alt="assets" src="https://img.shields.io/badge/assets-50%20VP9--alpha%20clips-ff69b4">
   <a href="LICENSE"><img alt="license" src="https://img.shields.io/badge/license-MIT-orange"></a>
   <a href="https://github.com/PC2005-cloud/dsh-pet"><img alt="framework" src="https://img.shields.io/badge/framework-PC2005--cloud%2Fdsh--pet-5C6BC0"></a>
 </p>
 
-一只住在 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) 里的小天马：待机呼吸、偶尔抖抖翅膀、偷偷看你、追蝴蝶、缩成一团、站着打盹……共 46 段透明动画可无缝衔接；还能跟随 DSH 会话事件切换工作状态动画、按档位播余额动画 + 头顶气泡、碎碎念与对话聊天、窗口失焦时弹系统通知。可多开同屏，能脱离浏览器住上**桌面**（透明置顶小窗），也能自己添加**全新宠物种类**（pet pack）。
+一只住在 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) 里的小天马：待机呼吸、偶尔抖抖翅膀、偷偷看你、追蝴蝶、缩成一团、站着打盹……共 50 段透明动画可无缝衔接；还能跟随 DSH 会话事件切换工作状态动画、按档位播余额动画 + 头顶气泡、碎碎念与对话聊天、窗口失焦时弹系统通知。可多开同屏，能脱离浏览器住上**桌面**（透明置顶小窗），也能自己添加**全新宠物种类**（pet pack）。
 
 角色是 **兰斯（Lancet Dois）**：一匹稍显女性化的雄性天马，白色微蓝的身体、天蓝色的鬃毛与眼睛，常披一件白大褂；文静、腼腆、怕生，被夸会脸红。人设与台词全部写在 `dsh-pet/assets/config.jsonc`，可以按自己的喜好改。
 
@@ -30,7 +30,7 @@
 AI 生成动画的配方     源视频 → 透明动画的管线    运行在 DSH 里的宠物
 ```
 
-> **本版素材说明**：46 段动画由本地 ComfyUI 跑的 **MiniMax H3** 生成（绿幕视频 → 抠像 → VP9-alpha webm），
+> **本版素材说明**：50 段动画由本地 ComfyUI 跑的 **MiniMax H3** 生成（绿幕视频 → 抠像 → VP9-alpha webm），
 > 画风由一张「标准站姿」母版锁死，所有动作共用同一首帧，切换时不会跳风格。
 > 完整管线在 `scripts/lance/h3_*.py`；`prompts/` 里的 10 秒动作提示词是同一套动作的文字配方。
 > 没有视频生成工具时，`scripts/lance/clips.py` 还有一条静态立绘替代链可以兜底。
@@ -56,7 +56,7 @@ AI 生成动画的配方     源视频 → 透明动画的管线    运行在 DS
 
 只做桌宠本身，不碰 DSH 内核；能力就下面这些。
 
-- **46 段动画资产**：待机、移动、点击回应、小动作、玩耍、小心思、余额、碎碎念、工作状态与睡觉，全部由透明视频动画驱动，按权重首尾相接，也可换成自己的素材。
+- **50 段动画资产**：待机、移动、点击回应、小动作、玩耍、小心思、余额、碎碎念、工作状态与睡觉，全部由透明视频动画驱动，按权重首尾相接，也可换成自己的素材。
 - **多开与种类**：同时养多只，各自大小与位置；也能自定义宠物种类（pet pack），一类一套动画与素材。
 - **三种运行形态**：DSH web 的浏览器 overlay、DSH 桌面应用的透明置顶窗、完全不依赖 DSH 的独立模式。
 - **交互与物理**：点击回应、拖拽甩抛、双击弹弓、宠物互撞，同一套物理与 Q 弹挤压手感，参数可调。
@@ -104,7 +104,7 @@ AI 生成动画的配方     源视频 → 透明动画的管线    运行在 DS
 
 ## 效果预览
 
-全部动画（640×360，插件实际播放用的资源）——GIF 预览存放于仓库 `dsh-pet/assets/preview/`（文件名与动画名一致），完整透明视频见 `dsh-pet/assets/webm/`（VP9-alpha，唯一发布格式）。46 段预览按分类列在下面：
+全部动画（640×360，插件实际播放用的资源）——GIF 预览存放于仓库 `dsh-pet/assets/preview/`（文件名与动画名一致），完整透明视频见 `dsh-pet/assets/webm/`（VP9-alpha，唯一发布格式）。50 段预览按分类列在下面：
 
 **待机 / 转向 / 拖拽**
 
@@ -112,6 +112,10 @@ AI 生成动画的配方     源视频 → 透明动画的管线    运行在 DS
   <img src="dsh-pet/assets/preview/待机呼吸休闲.gif" width="160" alt="待机呼吸休闲" title="待机呼吸休闲">
   <img src="dsh-pet/assets/preview/待机垂眸.gif" width="160" alt="待机垂眸" title="待机垂眸">
   <img src="dsh-pet/assets/preview/待机浮空.gif" width="160" alt="待机浮空" title="待机浮空">
+  <img src="dsh-pet/assets/preview/待机·偷溜泡温泉.gif" width="160" alt="待机·偷溜泡温泉" title="待机·偷溜泡温泉">
+  <img src="dsh-pet/assets/preview/待机·吃巧克力蛋糕.gif" width="160" alt="待机·吃巧克力蛋糕" title="待机·吃巧克力蛋糕">
+  <img src="dsh-pet/assets/preview/待机·喝热可可.gif" width="160" alt="待机·喝热可可" title="待机·喝热可可">
+  <img src="dsh-pet/assets/preview/待机·看雪.gif" width="160" alt="待机·看雪" title="待机·看雪">
   <img src="dsh-pet/assets/preview/转身回眸.gif" width="160" alt="转身回眸" title="转身回眸">
   <img src="dsh-pet/assets/preview/被拎起悬空.gif" width="160" alt="被拎起悬空" title="被拎起悬空">
 </p>
@@ -231,7 +235,7 @@ AI 生成动画的配方     源视频 → 透明动画的管线    运行在 DS
 
 ```
 ├── README.md  INSTALL.md  FEATURES.md  MAKE-YOUR-OWN-PET.md  CONFIG.md  API.md  CORDIS.md  openapi.yaml   # 说明 / 安装 / 功能详解 / 宠物制作指南 / 配置 / HTTP 接口 / Cordis 服务 / OpenAPI 规范
-├── prompts/           # ① 动画生成提示词配方（角色设定 + 绿幕规范 + 按秒分解，46 段与素材同名）
+├── prompts/           # ① 动画生成提示词配方（角色设定 + 绿幕规范 + 按秒分解，50 段与素材同名）
 ├── assets/            # 仓库展示用截图
 ├── scripts/lance/     # 素材生成：H3 出片管线（h3_*.py）+ 静态立绘替代链（clips.py 等）
 ├── tools/             # 开发工具：API 调试页、cordis-probe mock 服务商、DPI 探针
