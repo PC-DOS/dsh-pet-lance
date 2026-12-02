@@ -29,7 +29,18 @@ GREEN_MIN_LUMA = 60.0
 
 # 可爱标志（空白小卷轴）在侧身/转身帧里被 H3 画成偏黄的色块。
 # 这两段直接做帧级抹除：检测暖黄像素 → 膨胀到描边 → 用周围的体色填掉，连色块和卷轴边一起消失。
-ERASE_MARK_CLIPS = frozenset({"用翅膀比心", "原地转圈", "待机浮空", "睡觉·呼吸"})
+ERASE_MARK_CLIPS = frozenset({
+    "用翅膀比心", "原地转圈", "待机浮空", "睡觉·呼吸", "害羞绞蹄",
+    "余额·宽裕", "余额·平常", "工作状态·出错", "整理白大褂",
+    "点击回应·害羞脸红", "点击回应·开心拍拍", "睡觉·入睡", "睡觉·醒来",
+    "碎碎念·甩尾", "转身回眸",
+})
+
+# 这些片段的卷轴描边较深，只填暖色会留下黑框；额外把紧贴色块的深色描边一起填掉。
+OUTLINE_CLIPS = frozenset()
+
+# 这一段卷轴紧贴翅膀，不能用膨胀蒙版，否则会盖住翅膀外框；改为覆盖卷轴本身的窄矩形。
+RECT_CLIPS: dict[str, int] = {"碎碎念·甩尾": 3}
 
 # 每段后腿黄块的粗略活动范围（640×360）：只在这块区域里找暖色，避免误伤脸和腮红。
 MARK_ROI: dict[str, tuple[int, int, int, int]] = {
@@ -37,10 +48,27 @@ MARK_ROI: dict[str, tuple[int, int, int, int]] = {
     "原地转圈": (270, 140, 390, 270),
     "待机浮空": (240, 130, 350, 250),
     "睡觉·呼吸": (240, 140, 360, 260),
+    "害羞绞蹄": (250, 135, 350, 245),
+    "余额·宽裕": (255, 130, 335, 225),
+    "余额·平常": (250, 150, 330, 225),
+    "工作状态·出错": (255, 145, 335, 215),
+    "整理白大褂": (250, 175, 335, 235),
+    "点击回应·害羞脸红": (245, 150, 315, 215),
+    "点击回应·开心拍拍": (300, 130, 375, 195),
+    "睡觉·入睡": (260, 150, 330, 220),
+    "睡觉·醒来": (245, 155, 325, 235),
+    "碎碎念·甩尾": (250, 165, 325, 225),
+    "转身回眸": (340, 165, 415, 240),
 }
 
 
-def erase_cutie_mark(rgba: np.ndarray, roi: tuple[int, int, int, int] | None = None) -> np.ndarray:
+def erase_cutie_mark(
+    rgba: np.ndarray,
+    roi: tuple[int, int, int, int] | None = None,
+    *,
+    include_outline: bool = False,
+    rect_margin: int | None = None,
+) -> np.ndarray:
     """抹掉臀部偏黄的卷轴色块：只选下半身暖黄/米黄像素，用冷调体色覆盖。"""
     r = rgba[:, :, 0].astype(np.float32)
     g = rgba[:, :, 1].astype(np.float32)
@@ -52,9 +80,9 @@ def erase_cutie_mark(rgba: np.ndarray, roi: tuple[int, int, int, int] | None = N
         & (r > 145)
         & (g > 130)
         & (b < 232)
-        & ((r - b) > 3)
+        & ((r - b) > 9)
         & ((r - b) < 130)
-        & ((g - b) > 2)
+        & ((g - b) > 7)
         & ((g - b) < 130)
     )
     # 只取指定 ROI（没给就退回身体下半部）：脸部腮红也可能偏暖，绝不能把眼睛和嘴一起填掉。
@@ -69,9 +97,25 @@ def erase_cutie_mark(rgba: np.ndarray, roi: tuple[int, int, int, int] | None = N
     if int(warm.sum()) < 20:
         return rgba
     seed = Image.fromarray((warm * 255).astype(np.uint8), "L")
-    # 膨胀盖住卷轴的深色描边，再羽化边缘；MaxFilter 核必须是奇数。
-    grown = seed.filter(ImageFilter.MaxFilter(11)).filter(ImageFilter.GaussianBlur(3))
-    mask = np.asarray(grown, dtype=np.float32) / 255.0
+    if rect_margin is not None:
+        # 只覆盖卷轴暖色像素的外接矩形（含 3px 描边余量），不向翅膀方向膨胀。
+        ys, xs = np.nonzero(warm)
+        x0, x1 = max(0, int(xs.min()) - rect_margin), int(xs.max()) + rect_margin + 1
+        y0, y1 = max(0, int(ys.min()) - rect_margin), int(ys.max()) + rect_margin + 1
+        mask_bin = np.zeros_like(warm)
+        mask_bin[y0:y1, x0:x1] = True
+        mask_img = Image.fromarray((mask_bin * 255).astype(np.uint8), "L").filter(ImageFilter.GaussianBlur(0.6))
+    elif include_outline:
+        # 只把紧贴暖色块的深色线稿一起纳入，不碰蓝色翅膀/白色高光。
+        luma = 0.299 * r + 0.587 * g + 0.114 * b
+        dark = (a > 128) & (luma < 130)
+        near = np.asarray(seed.filter(ImageFilter.MaxFilter(11)), dtype=np.uint8) > 127
+        mask_bin = warm | (near & dark)
+        mask_img = Image.fromarray((mask_bin * 255).astype(np.uint8), "L").filter(ImageFilter.MaxFilter(7))
+    else:
+        # 只向外扩 1px 盖住抗锯齿，不加大模糊：否则会形成白圈光晕，糊住旁边的翅膀尖。
+        mask_img = seed.filter(ImageFilter.MaxFilter(3))
+    mask = np.asarray(mask_img, dtype=np.float32) / 255.0
     # 体色接近白；用偏亮的冷白填，比就近取样更不容易把线稿阴影带进来。
     fill = np.array([240.0, 244.0, 248.0], dtype=np.float32)
     m = mask[:, :, None]
@@ -163,7 +207,15 @@ def process(src: Path, name: str, *, anchor: Path | None = None, trim: float = 0
     """
     raw = [key_green(f) for f in decode_frames(src)]
     if name in ERASE_MARK_CLIPS:
-        raw = [erase_cutie_mark(f, MARK_ROI.get(name)) for f in raw]
+        raw = [
+            erase_cutie_mark(
+                f,
+                MARK_ROI.get(name),
+                include_outline=name in OUTLINE_CLIPS,
+                rect_margin=RECT_CLIPS.get(name),
+            )
+            for f in raw
+        ]
     if trim > 0:
         raw = raw[: max(2, round((len(raw) / fps - trim) * fps))]
     if anchor is not None:

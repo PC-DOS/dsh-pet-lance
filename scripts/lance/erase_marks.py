@@ -16,9 +16,14 @@ import numpy as np
 from PIL import Image
 
 from common import CANVAS_H, CANVAS_W, FPS, WEBM, encode_webm, ffmpeg
-from h3_post import MARK_ROI, erase_cutie_mark
+from h3_post import MARK_ROI, OUTLINE_CLIPS, RECT_CLIPS, erase_cutie_mark
 
-DEFAULT_NAMES = ["原地转圈", "待机浮空", "睡觉·呼吸"]
+DEFAULT_NAMES = [
+    "原地转圈", "待机浮空", "睡觉·呼吸", "害羞绞蹄",
+    "余额·宽裕", "余额·平常", "工作状态·出错", "整理白大褂",
+    "点击回应·害羞脸红", "点击回应·开心拍拍", "睡觉·入睡", "睡觉·醒来",
+    "碎碎念·甩尾", "转身回眸",
+]
 
 
 def decode_rgba(path: Path):
@@ -46,7 +51,18 @@ def process(name: str) -> None:
     if not src.exists():
         raise SystemExit(f"缺文件：{src}")
     tmp = src.with_suffix(".erase.tmp.webm")
-    frames = (Image.fromarray(erase_cutie_mark(f, MARK_ROI.get(name)), "RGBA") for f in decode_rgba(src))
+    frames = (
+        Image.fromarray(
+            erase_cutie_mark(
+                f,
+                MARK_ROI.get(name),
+                include_outline=name in OUTLINE_CLIPS,
+                rect_margin=RECT_CLIPS.get(name),
+            ),
+            "RGBA",
+        )
+        for f in decode_rgba(src)
+    )
     encode_webm(frames, tmp, fps=FPS, crf=24)
     tmp.replace(src)
     print(f"{name}: {src.stat().st_size // 1024} KB", flush=True)
